@@ -1,10 +1,27 @@
 ---
 layout: post
-title:  "Welcome to Jekyll!"
+title: "Hello World，博客开张！"
+date: 2026-11-14 20:00:00 +0800
+tags: [随笔]
 ---
 
-## Welcome
+欢迎来到我的个人博客 🎉
 
-**Hello world**, this is my first Jekyll blog post.
+<!--more-->
 
-I hope you like it!
+这个站点用 Jekyll 搭建，托管在 GitHub Pages 上，主要会记录：
+
+- 技术笔记与踩坑记录
+- 自己写的工具和资源
+- 一些日常的想法
+
+站点目前支持的功能：
+
+- **归档页**：按年份浏览全部文章，还可以按标签筛选
+- **站内搜索**：支持搜索文章标题、标签和正文
+- **深色模式**：默认跟随系统，也可以用右上角的 🌙 按钮手动切换
+- **RSS 订阅**：地址为 [/feed.xml](/feed.xml)
+
+写新文章只需要在 `_posts/` 目录下新建 `YYYY-MM-DD-标题.md` 文件，推送之后就会自动发布。
+
+希望这里能一直更新下去。

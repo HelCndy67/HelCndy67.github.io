@@ -1,6 +1,53 @@
-remote_theme: pages-themes/midnight@v0.2.0
+# ===================== 站点信息 =====================
+title: HelCndy67
+tagline: 记录 · 思考 · 分享
+description: "HelCndy67 的个人博客：技术笔记、资源分享与生活随笔。"
+url: "https://HelCndy67.github.io"
+baseurl: ""
+lang: zh-CN
+
+author:
+  name: HelCndy67
+  url: https://github.com/HelCndy67
+
+# 页脚展示的社交链接
+social:
+  name: HelCndy67
+  github: HelCndy67
+# email: you@example.com   # 需要时取消注释
+
+# ===================== 构建设置 =====================
+markdown: kramdown
+highlighter: rouge
+permalink: /:year/:month/:day/:title/
+
+# 首页每页显示的文章数
+paginate: 8
+paginate_path: "/page:num/"
+
+# 文章中 <!--more--> 之前的内容作为列表摘要
+excerpt_separator: "<!--more-->"
+
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+
+# GitHub Pages 官方支持的插件
 plugins:
-- jekyll-remote-theme # add this line to the plugins list if you already have one
-title: "HelCndy67's Page"
-tagline: "View res!"
-description: "Beyond Bonds"
+  - jekyll-feed
+  - jekyll-seo-tag
+  - jekyll-sitemap
+  - jekyll-paginate
+
+# 文章默认布局
+defaults:
+  - scope:
+      path: ""
+      type: "posts"
+    values:
+      layout: "post"
+      permalink: /posts/:year/:month/:day/:title/
+
+# 不需要发布的文件
+exclude:
+  - README.md

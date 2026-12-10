@@ -1,0 +1,14 @@
+{% assign page_url = page.url | default: '' | replace: 'index.html', '' %}
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="site-title" href="{{ '/' | relative_url }}">{{ site.title }}</a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="{{ '/' | relative_url }}"{% if page_url == '/' %} class="active"{% endif %}>首页</a>
+      <a href="{{ '/archive/' | relative_url }}"{% if page_url == '/archive/' %} class="active"{% endif %}>归档</a>
+      <a href="{{ '/search/' | relative_url }}"{% if page_url == '/search/' %} class="active"{% endif %}>搜索</a>
+      <a href="{{ '/about/' | relative_url }}"{% if page_url == '/about/' %} class="active"{% endif %}>关于</a>
+      <a href="{{ '/contact/' | relative_url }}"{% if page_url == '/contact/' %} class="active"{% endif %}>联系</a>
+    </nav>
+    <button id="theme-toggle" type="button" aria-label="切换深色 / 浅色主题" title="切换主题">🌙</button>
+  </div>
+</header>

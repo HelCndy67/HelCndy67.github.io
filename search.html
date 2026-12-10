@@ -1,0 +1,57 @@
+---
+layout: page
+title: 搜索
+permalink: /search/
+---
+
+<p class="muted">输入关键词，搜索全部文章的标题、标签与正文。</p>
+
+<input id="search-input" class="search-input" type="search" placeholder="搜索文章…" autocomplete="off" autofocus>
+<div id="search-results">
+  <p class="muted">正在加载搜索索引…</p>
+</div>
+
+<script>
+(function () {
+  var input = document.getElementById('search-input');
+  var box = document.getElementById('search-results');
+  var index = null;
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function search() {
+    if (!index) return;
+    var q = input.value.trim().toLowerCase();
+    if (!q) {
+      box.innerHTML = '<p class="muted">输入关键词后自动搜索…</p>';
+      return;
+    }
+    var hits = index.filter(function (p) {
+      var hay = (p.title + ' ' + (p.tags || []).join(' ') + ' ' + p.content).toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+    if (!hits.length) {
+      box.innerHTML = '<p class="muted">没有找到与 “' + esc(q) + '” 相关的文章。</p>';
+      return;
+    }
+    box.innerHTML = hits.map(function (p) {
+      var meta = p.date + ((p.tags && p.tags.length) ? ' · ' + esc(p.tags.join(' / ')) : '');
+      return '<article class="post-card">'
+        + '<h3 class="post-title"><a href="' + p.url + '">' + esc(p.title) + '</a></h3>'
+        + '<p class="post-meta">' + meta + '</p>'
+        + '</article>';
+    }).join('');
+  }
+
+  fetch('{{ "/search.json" | relative_url }}')
+    .then(function (r) { return r.json(); })
+    .then(function (data) { index = data; search(); })
+    .catch(function () { box.innerHTML = '<p class="muted">搜索索引加载失败，请刷新重试。</p>'; });
+
+  input.addEventListener('input', search);
+})();
+</script>

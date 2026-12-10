@@ -1,0 +1,28 @@
+<footer class="site-footer">
+  <div class="container">
+    <p>
+      © {{ site.time | date: '%Y' }} {{ site.author.name | default: site.title }}
+      · <a href="https://github.com/{{ site.social.github }}" target="_blank" rel="noopener">GitHub</a>
+      · <a href="{{ '/feed.xml' | relative_url }}">RSS</a>
+      · <a href="{{ '/sitemap.xml' | relative_url }}">Sitemap</a>
+    </p>
+    <p>由 <a href="https://jekyllrb.com/" target="_blank" rel="noopener">Jekyll</a> 驱动，托管于 <a href="https://pages.github.com/" target="_blank" rel="noopener">GitHub Pages</a></p>
+  </div>
+</footer>
+<script>
+(function () {
+  var btn = document.getElementById('theme-toggle');
+  if (!btn) return;
+  var root = document.documentElement;
+  function paint() {
+    btn.textContent = root.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙';
+  }
+  btn.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
+    paint();
+  });
+  paint();
+})();
+</script>
