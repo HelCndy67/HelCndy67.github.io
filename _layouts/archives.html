@@ -1,0 +1,25 @@
+---
+layout: default
+---
+<div class="archives">
+  <h1 class="archives-page-title">归档 <small class="muted">共 {{ site.posts.size }} 篇</small></h1>
+
+  {% assign posts_by_year = site.posts | group_by_exp: 'post', 'post.date | date: "%Y"' %}
+  {% for year in posts_by_year %}
+  <div class="archives-item archives-year-row" id="y-{{ year.name }}">
+    <div class="archives-left"><span class="archives-icon icon-lg"></span></div>
+    <div class="archives-content">
+      <h2 class="archives-year">{{ year.name }} <small class="muted">{{ year.items.size }} 篇</small></h2>
+    </div>
+  </div>
+  {% for post in year.items %}
+  <div class="archives-item">
+    <div class="archives-left"><span class="archives-icon"></span></div>
+    <div class="archives-content">
+      <span class="archives-date">{{ post.date | date: '%m-%d' }}</span>
+      <a class="archives-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
+    </div>
+  </div>
+  {% endfor %}
+  {% endfor %}
+</div>

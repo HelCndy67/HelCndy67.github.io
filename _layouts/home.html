@@ -1,43 +1,24 @@
 ---
 layout: default
 ---
-<section class="hero">
-  <h1 class="hero-title">{{ site.title }}</h1>
-  <p class="hero-tagline">{{ site.tagline }}</p>
-  <div class="hero-actions">
-    <a class="btn" href="{{ '/archive/' | relative_url }}">浏览全部文章</a>
-    <a class="btn btn-ghost" href="{{ '/about/' | relative_url }}">关于我</a>
-  </div>
-</section>
-
-<section class="callout">
-  <strong>📦 资源下载</strong>
-  <p><a href="https://fallen67-share.lanzouv.com/igHY14fyonfg" target="_blank" rel="noopener">JiYuTrainer Release</a>（提取码：<code>4j08</code>）</p>
-</section>
-
-<section>
-  <h2 class="section-title">最新文章</h2>
-  <div class="post-list">
-    {% for post in paginator.posts %}
-      {% include post-card.html post=post %}
-    {% else %}
-      <p class="muted">还没有文章，快去 <code>_posts</code> 目录写下第一篇吧。</p>
-    {% endfor %}
-  </div>
-
-  {% if paginator.total_pages > 1 %}
-  <nav class="pagination" aria-label="分页导航">
-    {% if paginator.previous_page %}
-      <a href="{{ paginator.previous_page_path | relative_url | replace: 'index.html', '' }}">« 上一页</a>
-    {% else %}
-      <span class="disabled">« 上一页</span>
-    {% endif %}
-    <span>第 {{ paginator.page }} / {{ paginator.total_pages }} 页</span>
-    {% if paginator.next_page %}
-      <a href="{{ paginator.next_page_path | relative_url }}">下一页 »</a>
-    {% else %}
-      <span class="disabled">下一页 »</span>
-    {% endif %}
-  </nav>
+<div class="cover">
+  {% if site.avatar %}
+  <img class="cover__avatar" src="{{ site.avatar | relative_url }}" alt="avatar">
   {% endif %}
-</section>
+  <div class="cover__logo">
+    <h1>{{ site.cover.title | default: site.title }}</h1>
+  </div>
+  {% if site.cover.subtitle %}
+  <div class="cover__intro"><p>{{ site.cover.subtitle }}</p></div>
+  {% endif %}
+</div>
+
+<div class="post-list">
+  {% for post in paginator.posts %}
+    {% include post-card.html post=post %}
+  {% else %}
+    <div class="content-card post-entry"><p class="muted">还没有文章，快去 <code>_posts</code> 目录写下第一篇吧。</p></div>
+  {% endfor %}
+</div>
+
+{% include pagination.html %}

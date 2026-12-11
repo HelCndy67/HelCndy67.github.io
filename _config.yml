@@ -1,6 +1,5 @@
 # ===================== 站点信息 =====================
 title: HelCndy67
-tagline: 记录 · 思考 · 分享
 description: "HelCndy67 的个人博客：技术笔记、资源分享与生活随笔。"
 url: "https://HelCndy67.github.io"
 baseurl: ""
@@ -10,19 +9,32 @@ author:
   name: HelCndy67
   url: https://github.com/HelCndy67
 
-# 页脚展示的社交链接
+# 首页封面
+cover:
+  title: HelCndy67
+  subtitle: 记录 · 思考 · 分享
+# avatar: /assets/avatar.png   # 可选：封面头像，取消注释并放入图片即可启用
+
+# 页脚版权起始年份（早于当前年份时显示区间）
+since: "2026"
+
+# 文章底部版权信息（留空则不显示）
+license: "CC BY-NC-SA 4.0"
+
+# 是否启用不蒜子访问统计（页脚显示访客数）
+busuanzi: true
+
+# 社交链接
 social:
-  name: HelCndy67
   github: HelCndy67
-# email: you@example.com   # 需要时取消注释
 
 # ===================== 构建设置 =====================
 markdown: kramdown
 highlighter: rouge
-permalink: /:year/:month/:day/:title/
+permalink: /articles/:title/
 
 # 首页每页显示的文章数
-paginate: 8
+paginate: 10
 paginate_path: "/page:num/"
 
 # 文章中 <!--more--> 之前的内容作为列表摘要
@@ -39,14 +51,13 @@ plugins:
   - jekyll-sitemap
   - jekyll-paginate
 
-# 文章默认布局
+# 文章默认布局与链接
 defaults:
   - scope:
       path: ""
       type: "posts"
     values:
       layout: "post"
-      permalink: /posts/:year/:month/:day/:title/
 
 # 不需要发布的文件
 exclude:

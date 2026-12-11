@@ -1,0 +1,26 @@
+{% if paginator.total_pages > 1 %}
+<nav class="nav" aria-label="分页导航">
+  <div class="nav__prev">
+    {% if paginator.previous_page %}
+    <a class="nav__link" href="{{ paginator.previous_page_path | relative_url | replace: 'index.html', '' }}">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg>
+      <div>
+        <div class="nav__label">Prev</div>
+        <div class="nav__title">第 {{ paginator.previous_page }} 页</div>
+      </div>
+    </a>
+    {% endif %}
+  </div>
+  <div class="nav__next">
+    {% if paginator.next_page %}
+    <a class="nav__link" href="{{ paginator.next_page_path | relative_url }}">
+      <div>
+        <div class="nav__label">Next</div>
+        <div class="nav__title">第 {{ paginator.next_page }} 页</div>
+      </div>
+    </a>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"></path></svg>
+    {% endif %}
+  </div>
+</nav>
+{% endif %}

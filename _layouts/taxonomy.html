@@ -1,0 +1,41 @@
+---
+layout: default
+---
+{% if page.taxonomy == 'tags' %}
+  {% assign names = site.posts | map: 'tags' | join: ',' | split: ',' | uniq | sort %}
+  {% assign source = site.tags %}
+{% else %}
+  {% assign names = site.posts | map: 'categories' | join: ',' | split: ',' | uniq | sort %}
+  {% assign source = site.categories %}
+{% endif %}
+{% assign prefix = page.taxonomy | append: '-' %}
+
+<div class="taxonomy">
+  <h1 class="taxonomy-page-title">{{ page.title }} <small class="muted">共 {{ site.posts.size }} 篇文章</small></h1>
+
+  <div class="taxonomy-cloud">
+    {% for name in names %}
+      {% assign t = name | strip %}
+      {% unless t == '' %}
+      <a class="post-tags__link" href="#{{ prefix }}{{ t }}">♯ {{ t }} <small>{{ source[t].size }}</small></a>
+      {% endunless %}
+    {% endfor %}
+  </div>
+
+  {% for name in names %}
+    {% assign t = name | strip %}
+    {% unless t == '' %}
+  <section class="taxonomy-section">
+    <h2 id="{{ prefix }}{{ t }}">♯ {{ t }} <small class="muted">{{ source[t].size }} 篇</small></h2>
+    <ul class="taxonomy-list">
+      {% for post in source[t] %}
+      <li>
+        <span class="archives-date">{{ post.date | date: '%Y-%m-%d' }}</span>
+        <a class="archives-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+    {% endunless %}
+  {% endfor %}
+</div>

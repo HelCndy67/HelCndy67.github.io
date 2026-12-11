@@ -6,7 +6,10 @@ permalink: /search/
 
 <p class="muted">输入关键词，搜索全部文章的标题、标签与正文。</p>
 
-<input id="search-input" class="search-input" type="search" placeholder="搜索文章…" autocomplete="off" autofocus>
+<div class="search-form">
+  <input id="search-input" class="search-input" type="search" placeholder="搜索文章…" autocomplete="off" autofocus>
+  <button id="search-button" class="search-button" type="button">搜索</button>
+</div>
 <div id="search-results">
   <p class="muted">正在加载搜索索引…</p>
 </div>
@@ -14,6 +17,7 @@ permalink: /search/
 <script>
 (function () {
   var input = document.getElementById('search-input');
+  var btn = document.getElementById('search-button');
   var box = document.getElementById('search-results');
   var index = null;
 
@@ -23,6 +27,20 @@ permalink: /search/
     });
   }
 
+  function render(list) {
+    if (!list.length) {
+      box.innerHTML = '<p class="muted">没有找到与 “' + esc(input.value.trim()) + '” 相关的文章。</p>';
+      return;
+    }
+    box.innerHTML = list.map(function (p) {
+      var meta = p.date + ((p.tags && p.tags.length) ? ' · ' + esc(p.tags.join(' / ')) : '');
+      return '<div class="search-result">'
+        + '<a class="search-result__title" href="' + p.url + '">' + esc(p.title) + '</a>'
+        + '<p class="search-result__meta">' + meta + '</p>'
+        + '</div>';
+    }).join('');
+  }
+
   function search() {
     if (!index) return;
     var q = input.value.trim().toLowerCase();
@@ -30,21 +48,9 @@ permalink: /search/
       box.innerHTML = '<p class="muted">输入关键词后自动搜索…</p>';
       return;
     }
-    var hits = index.filter(function (p) {
-      var hay = (p.title + ' ' + (p.tags || []).join(' ') + ' ' + p.content).toLowerCase();
-      return hay.indexOf(q) !== -1;
-    });
-    if (!hits.length) {
-      box.innerHTML = '<p class="muted">没有找到与 “' + esc(q) + '” 相关的文章。</p>';
-      return;
-    }
-    box.innerHTML = hits.map(function (p) {
-      var meta = p.date + ((p.tags && p.tags.length) ? ' · ' + esc(p.tags.join(' / ')) : '');
-      return '<article class="post-card">'
-        + '<h3 class="post-title"><a href="' + p.url + '">' + esc(p.title) + '</a></h3>'
-        + '<p class="post-meta">' + meta + '</p>'
-        + '</article>';
-    }).join('');
+    render(index.filter(function (p) {
+      return (p.title + ' ' + (p.tags || []).join(' ') + ' ' + p.content).toLowerCase().indexOf(q) !== -1;
+    }));
   }
 
   fetch('{{ "/search.json" | relative_url }}')
@@ -53,5 +59,6 @@ permalink: /search/
     .catch(function () { box.innerHTML = '<p class="muted">搜索索引加载失败，请刷新重试。</p>'; });
 
   input.addEventListener('input', search);
+  btn.addEventListener('click', search);
 })();
 </script>

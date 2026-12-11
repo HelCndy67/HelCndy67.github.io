@@ -1,28 +1,100 @@
-<footer class="site-footer">
-  <div class="container">
-    <p>
-      © {{ site.time | date: '%Y' }} {{ site.author.name | default: site.title }}
-      · <a href="https://github.com/{{ site.social.github }}" target="_blank" rel="noopener">GitHub</a>
-      · <a href="{{ '/feed.xml' | relative_url }}">RSS</a>
-      · <a href="{{ '/sitemap.xml' | relative_url }}">Sitemap</a>
-    </p>
-    <p>由 <a href="https://jekyllrb.com/" target="_blank" rel="noopener">Jekyll</a> 驱动，托管于 <a href="https://pages.github.com/" target="_blank" rel="noopener">GitHub Pages</a></p>
-  </div>
+<footer class="footer">
+  {% if site.busuanzi %}
+  <p class="footer-stats">
+    <span id="busuanzi_container_site_uv" hidden><span id="busuanzi_value_site_uv"></span> 位访客</span>
+    <span class="separate-dot"></span>
+    <span id="busuanzi_container_site_pv" hidden><span id="busuanzi_value_site_pv"></span> 次访问</span>
+  </p>
+  {% endif %}
+  <p class="footer-copyright">
+    {% assign this_year = site.time | date: '%Y' %}
+    Copyright © {% if site.since and site.since != this_year %}{{ site.since }}&nbsp;-&nbsp;{% endif %}{{ this_year }}
+    <a href="{{ '/' | relative_url }}">{{ site.author.name | default: site.title }}</a>
+  </p>
 </footer>
+{% if site.busuanzi %}
+<script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+{% endif %}
+<script src="https://fastly.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js"></script>
 <script>
-(function () {
-  var btn = document.getElementById('theme-toggle');
-  if (!btn) return;
-  var root = document.documentElement;
-  function paint() {
-    btn.textContent = root.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙';
-  }
-  btn.addEventListener('click', function () {
-    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    root.setAttribute('data-theme', next);
-    try { localStorage.setItem('theme', next); } catch (e) {}
-    paint();
-  });
-  paint();
-})();
+  // 主题切换
+  (function () {
+    var btn = document.getElementById('btn-toggle-dark');
+    var root = document.documentElement;
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+  })();
+
+  // 回到顶部
+  (function () {
+    var btn = document.getElementById('b2t');
+    if (!btn) return;
+    var ticking = false;
+    window.addEventListener('scroll', function () {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () {
+        btn.hidden = window.scrollY < 400;
+        ticking = false;
+      });
+    });
+    btn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  })();
+
+  // 文章图片点击放大
+  (function () {
+    if (typeof mediumZoom !== 'function') return;
+    var imgs = document.querySelectorAll('.post__content img');
+    if (imgs.length) mediumZoom(imgs, { margin: 24, background: 'var(--bg-color)' });
+  })();
+
+  // 文章目录（宽屏侧边显示，3 个以上标题时生成）
+  (function () {
+    var side = document.querySelector('.post-side');
+    var box = document.getElementById('toc-list');
+    if (!side || !box) return;
+    var hs = document.querySelectorAll('.post__content h2, .post__content h3');
+    if (hs.length < 3) { side.style.display = 'none'; return; }
+
+    var list = document.createElement('ul');
+    var links = [];
+    Array.prototype.forEach.call(hs, function (h, i) {
+      if (!h.id) h.id = 'h-' + (i + 1);
+      var li = document.createElement('li');
+      if (h.tagName === 'H3') li.className = 'toc-h3';
+      var a = document.createElement('a');
+      a.href = '#' + h.id;
+      a.textContent = h.textContent;
+      li.appendChild(a);
+      list.appendChild(li);
+      links.push(a);
+    });
+    box.appendChild(list);
+
+    // 滚动高亮当前章节
+    var linksArr = Array.prototype.slice.call(links);
+    var ticking = false;
+    function spy() {
+      var current = -1;
+      for (var i = 0; i < hs.length; i++) {
+        if (hs[i].getBoundingClientRect().top < 100) current = i;
+        else break;
+      }
+      linksArr.forEach(function (a, i) {
+        a.classList.toggle('current', i === current);
+      });
+    }
+    window.addEventListener('scroll', function () {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () { spy(); ticking = false; });
+    });
+    spy();
+  })();
 </script>

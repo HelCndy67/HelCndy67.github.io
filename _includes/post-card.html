@@ -1,12 +1,26 @@
-<article class="post-card">
-  <h3 class="post-title"><a href="{{ include.post.url | relative_url }}">{{ include.post.title }}</a></h3>
-  <p class="post-meta">
-    <time datetime="{{ include.post.date | date_to_xmlschema }}">{{ include.post.date | date: '%Y-%m-%d' }}</time>
-    {% if include.post.tags and include.post.tags.size > 0 %}
-      · {{ include.post.tags | join: ' / ' }}
-    {% endif %}
-  </p>
-  {% if include.post.excerpt %}
-  <p class="post-excerpt">{{ include.post.excerpt | strip_html | strip_newlines | truncate: 140 }}</p>
+<article class="post-entry content-card">
+  {% if include.post.thumbnail %}
+  <div class="post-entry__header">
+    <div class="post-thumbnail" style="background-image:url('{{ include.post.thumbnail }}')"></div>
+  </div>
   {% endif %}
+  <div class="post-entry__content">
+    <h2 class="post-entry__title">{{ include.post.title }}</h2>
+    {% if include.post.excerpt %}{{ include.post.excerpt }}{% endif %}
+  </div>
+  <div class="post-entry__meta">
+    <a class="button post-meta__date" href="{{ '/archives/' | relative_url }}#y-{{ include.post.date | date: '%Y' }}">{{ include.post.date | date: '%Y-%m-%d' }}</a>
+    {% if include.post.categories and include.post.categories.size > 0 %}
+    <span class="separate-dot"></span>
+    <a class="button" href="{{ '/categories/' | relative_url }}#category-{{ include.post.categories.first }}">{{ include.post.categories.first }}</a>
+    {% endif %}
+  </div>
+  {% if include.post.tags and include.post.tags.size > 0 %}
+  <div class="post-entry__tags">
+    {% for tag in include.post.tags %}
+    <a class="post-tags__link" href="{{ '/tags/' | relative_url }}#tag-{{ tag }}">♯ {{ tag }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <a href="{{ include.post.url | relative_url }}" class="post-entry__link">{{ include.post.title }}</a>
 </article>
