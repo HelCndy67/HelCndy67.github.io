@@ -26,7 +26,100 @@
       var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       root.setAttribute('data-theme', next);
       try { localStorage.setItem('theme', next); } catch (e) {}
+      document.dispatchEvent(new CustomEvent('themechange'));
     });
+  })();
+
+  // 鼠标指针特效（样式与配色参考 fiammanda 的博客，交互实现参考 Xecades 的文章：
+  // https://blog.xecades.xyz/articles/cursor/ ）
+  (function () {
+    // 触屏设备没有指针，不启用
+    if (window.matchMedia('(pointer: coarse)').matches) return;
+
+    // 实体指针图标：浅色主题用半透明黑点，深色主题用白色点
+    var IMG_LIGHT = 'url("data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 8 8\' width=\'8px\' height=\'8px\'><circle cx=\'4\' cy=\'4\' r=\'4\' opacity=\'.5\'/></svg>") 4 4, auto';
+    var IMG_DARK = 'url("data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 8 8\' width=\'8px\' height=\'8px\'><circle cx=\'4\' cy=\'4\' r=\'4\' fill=\'white\' opacity=\'.8\'/></svg>") 4 4, auto';
+
+    // 用户偏好减少动画时，圆圈立即跟随、不做插值滞后
+    var LERP = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0.15;
+    var HALF = 8; // cursor-size / 2，让圆圈中心对准指针
+
+    var cursor = null, scr = null, pt = [], pos = { curr: null, prev: null };
+
+    function getStyle(el, attr) {
+      try {
+        return window.getComputedStyle ? window.getComputedStyle(el)[attr] : el.currentStyle[attr];
+      } catch (e) {}
+      return '';
+    }
+
+    function setImage() {
+      if (!scr) return;
+      var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      scr.innerHTML = '* {cursor: ' + (dark ? IMG_DARK : IMG_LIGHT) + ' !important}';
+    }
+
+    function create() {
+      if (!cursor) {
+        cursor = document.createElement('div');
+        cursor.id = 'cursor';
+        cursor.classList.add('hidden');
+        document.body.appendChild(cursor);
+      }
+      // 先收集所有“可点击”元素（最终渲染样式为 cursor: pointer 的），
+      // 再统一注入全局指针图标，否则扫描结果会被全局样式覆盖
+      pt = [];
+      var els = document.getElementsByTagName('*');
+      for (var i = 0; i < els.length; i++) {
+        if (getStyle(els[i], 'cursor') === 'pointer') pt.push(els[i].outerHTML);
+      }
+      if (!scr) {
+        scr = document.createElement('style');
+        document.body.appendChild(scr);
+      }
+      setImage();
+    }
+
+    function move(left, top) {
+      cursor.style.left = left + 'px';
+      cursor.style.top = top + 'px';
+    }
+
+    function init() {
+      document.addEventListener('mouseover', function (e) {
+        if (pt.includes(e.target.outerHTML)) cursor.classList.add('hover');
+      });
+      document.addEventListener('mouseout', function (e) {
+        if (pt.includes(e.target.outerHTML)) cursor.classList.remove('hover');
+      });
+      document.addEventListener('mousemove', function (e) {
+        if (pos.curr == null) move(e.clientX - HALF, e.clientY - HALF);
+        pos.curr = { x: e.clientX - HALF, y: e.clientY - HALF };
+        cursor.classList.remove('hidden');
+      });
+      document.addEventListener('mouseenter', function () { cursor.classList.remove('hidden'); });
+      document.addEventListener('mouseleave', function () { cursor.classList.add('hidden'); });
+      document.addEventListener('mousedown', function () { cursor.classList.add('active'); });
+      document.addEventListener('mouseup', function () { cursor.classList.remove('active'); });
+    }
+
+    function render() {
+      if (pos.prev && pos.curr) {
+        pos.prev.x = (1 - LERP) * pos.prev.x + LERP * pos.curr.x;
+        pos.prev.y = (1 - LERP) * pos.prev.y + LERP * pos.curr.y;
+        move(pos.prev.x, pos.prev.y);
+      } else if (pos.curr) {
+        pos.prev = { x: pos.curr.x, y: pos.curr.y };
+      }
+      requestAnimationFrame(render);
+    }
+
+    create();
+    init();
+    render();
+
+    // 深浅色主题切换时，同步实体指针的颜色
+    document.addEventListener('themechange', setImage);
   })();
 
   // 回到顶部

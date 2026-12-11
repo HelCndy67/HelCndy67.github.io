@@ -35,6 +35,14 @@
   --space-float: 1rem;
   --content-width: 776px;
 
+  // 鼠标指针特效
+  --cursor-size: 16px;
+  --cursor-bg: rgba(0, 0, 0, 0.25);
+  --cursor-hover-bg: rgba(0, 0, 0, 0.1);
+  --cursor-hover-scale: 2.5;
+  --cursor-active-bg: rgba(0, 0, 0, 0.5);
+  --cursor-active-scale: 0.5;
+
   // 代码高亮（Tomorrow 配色）
   --hl-bg: #f8f8f8;
   --hl-fg: #4d4d4c;
@@ -71,6 +79,9 @@
   --scrollbar-thumb: rgba(255, 255, 255, 0.35);
   --selection-bg: rgba(255, 255, 255, 0.16);
   --pattern-opacity: 0.012;
+  --cursor-bg: rgba(255, 255, 255, 0.25);
+  --cursor-hover-bg: rgba(255, 255, 255, 0.1);
+  --cursor-active-bg: rgba(255, 255, 255, 0.5);
 
   // 代码高亮（Tomorrow Night 配色）
   --hl-bg: #1d1f21;
@@ -357,6 +368,7 @@ html[data-theme="dark"] {
   width: 40px;
   padding: 16px 10px;
   color: var(--body-color);
+  cursor: pointer;
 
   svg {
     display: block;
@@ -1357,6 +1369,45 @@ $note-colors: (
 
   .separate-dot {
     margin: 0 0.35em;
+  }
+}
+
+// ========= 鼠标指针特效 =========
+// 样式与配色参考 fiammanda 的博客（https://fiammanda.github.io/）
+// 交互实现参考 Xecades 的文章（https://blog.xecades.xyz/articles/cursor/）
+// 注意：实体指针的 cursor 图标由 JS 在扫描完可点元素后注入，不要在这里写 * { cursor: ... }
+
+#cursor {
+  position: fixed;
+  width: var(--cursor-size);
+  height: var(--cursor-size);
+  background: var(--cursor-bg);
+  border-radius: calc(var(--cursor-size) / 2);
+  z-index: 10086;
+  pointer-events: none;
+  transition: all 0.2s ease-in-out;
+  transition-property: background, transform;
+  perspective: 1000px;
+}
+
+#cursor.hidden {
+  background: transparent;
+}
+
+#cursor.hover {
+  background: var(--cursor-hover-bg);
+  transform: scale(var(--cursor-hover-scale));
+}
+
+#cursor.active {
+  background: var(--cursor-active-bg);
+  transform: scale(var(--cursor-active-scale));
+}
+
+// 触屏设备没有鼠标指针，隐藏圆圈
+@media screen and (pointer: coarse) {
+  #cursor {
+    display: none;
   }
 }
 

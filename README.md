@@ -3,6 +3,8 @@
 在线访问：<https://HelCndy67.github.io>
 
 基于 Jekyll + GitHub Pages 构建的个人博客，推送代码后自动构建部署，无需手动操作。
+主要特性：衬线字体卡片式设计、深浅色主题、时间轴归档、标签 / 分类、站内搜索、
+文章目录、图片缩放、鼠标指针特效（触屏设备自动禁用）。设计来源见文末「风格来源与致谢」。
 
 ---
 
@@ -138,4 +140,5 @@ jekyll serve
 - 本站所有代码（Liquid 模板、SCSS 样式、脚本）均为针对 Jekyll 的**原创实现**，未复制、未移植原站的源代码、图片或其他素材文件；原站为 Hexo 实现，与本站技术栈不同。
 - 字体：[EB Garamond](https://fonts.google.com/specimen/EB+Garamond)、[Noto Serif SC](https://fonts.google.com/noto/specimen/Noto+Serif+SC)、[JetBrains Mono](https://www.jetbrains.com/lp/mono/)，均为 SIL Open Font License 开源字体，通过公共 CDN 加载。
 - 第三方组件：[medium-zoom](https://github.com/francoischalifour/medium-zoom)（MIT License）、[不蒜子](https://busuanzi.ibruce.info/)（免费站点统计服务）。
+- 鼠标指针特效：**样式与配色**来自 [fiammanda 的博客](https://fiammanda.github.io/)，交互实现参考 Xecades 的文章[《打造一款乖巧的鼠标指针特效》](https://blog.xecades.xyz/articles/cursor/)，本站在其思路上针对 Jekyll 改写并加入深浅色主题联动、减少动画偏好适配。
 - 本站内容（文章、图片）版权归 HelCndy67 所有；如设计元素涉及原作者权益，请通过 [Issues](https://github.com/HelCndy67/HelCndy67.github.io/issues) 联系，将及时调整或移除。
