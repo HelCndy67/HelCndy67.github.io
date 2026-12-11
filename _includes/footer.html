@@ -40,9 +40,13 @@
     var IMG_LIGHT = 'url("data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 8 8\' width=\'8px\' height=\'8px\'><circle cx=\'4\' cy=\'4\' r=\'4\' opacity=\'.5\'/></svg>") 4 4, auto';
     var IMG_DARK = 'url("data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 8 8\' width=\'8px\' height=\'8px\'><circle cx=\'4\' cy=\'4\' r=\'4\' fill=\'white\' opacity=\'.8\'/></svg>") 4 4, auto';
 
-    // 用户偏好减少动画时，圆圈立即跟随、不做插值滞后
-    var LERP = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0.15;
+    // 跟随速率：每秒收敛比例，数值越小圆圈跟随越慢、拖尾感越强；与屏幕刷新率无关
+    // 用户偏好减少动画时立即跟随、不做滞后
+    var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var SPEED = REDUCED ? Infinity : 5;
     var HALF = 8; // cursor-size / 2，让圆圈中心对准指针
+    // 优先用独立的 translate 属性定位（走合成器渲染，更顺滑），旧浏览器回退到 left/top
+    var USE_TRANSLATE = window.CSS && window.CSS.supports && window.CSS.supports('translate', '1px');
 
     var cursor = null, scr = null, pt = [], pos = { curr: null, prev: null };
 
@@ -80,9 +84,13 @@
       setImage();
     }
 
-    function move(left, top) {
-      cursor.style.left = left + 'px';
-      cursor.style.top = top + 'px';
+    function move(x, y) {
+      if (USE_TRANSLATE) {
+        cursor.style.translate = x + 'px ' + y + 'px';
+      } else {
+        cursor.style.left = x + 'px';
+        cursor.style.top = y + 'px';
+      }
     }
 
     function init() {
@@ -103,10 +111,23 @@
       document.addEventListener('mouseup', function () { cursor.classList.remove('active'); });
     }
 
-    function render() {
+    var last = null;
+    function render(now) {
+      if (last == null) last = now;
+      // 限制单帧时间步长，切走再切回标签页时不会瞬间跳到指针位置
+      var dt = Math.min((now - last) / 1000, 0.1);
+      last = now;
+
       if (pos.prev && pos.curr) {
-        pos.prev.x = (1 - LERP) * pos.prev.x + LERP * pos.curr.x;
-        pos.prev.y = (1 - LERP) * pos.prev.y + LERP * pos.curr.y;
+        if (REDUCED) {
+          pos.prev.x = pos.curr.x;
+          pos.prev.y = pos.curr.y;
+        } else {
+          // 帧率无关的指数平滑：每帧向指针位置收敛 exp(-SPEED * dt)
+          var t = 1 - Math.exp(-SPEED * dt);
+          pos.prev.x += (pos.curr.x - pos.prev.x) * t;
+          pos.prev.y += (pos.curr.y - pos.prev.y) * t;
+        }
         move(pos.prev.x, pos.prev.y);
       } else if (pos.curr) {
         pos.prev = { x: pos.curr.x, y: pos.curr.y };
@@ -116,7 +137,7 @@
 
     create();
     init();
-    render();
+    requestAnimationFrame(render);
 
     // 深浅色主题切换时，同步实体指针的颜色
     document.addEventListener('themechange', setImage);

@@ -1379,12 +1379,15 @@ $note-colors: (
 
 #cursor {
   position: fixed;
+  left: 0;
+  top: 0;
   width: var(--cursor-size);
   height: var(--cursor-size);
   background: var(--cursor-bg);
   border-radius: calc(var(--cursor-size) / 2);
   z-index: 10086;
   pointer-events: none;
+  will-change: translate;
   transition: all 0.2s ease-in-out;
   transition-property: background, transform;
   perspective: 1000px;
