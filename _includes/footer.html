@@ -45,8 +45,6 @@
     var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var SPEED = REDUCED ? Infinity : 5;
     var HALF = 8; // cursor-size / 2，让圆圈中心对准指针
-    // 优先用独立的 translate 属性定位（走合成器渲染，更顺滑），旧浏览器回退到 left/top
-    var USE_TRANSLATE = window.CSS && window.CSS.supports && window.CSS.supports('translate', '1px');
 
     var cursor = null, scr = null, pt = [], pos = { curr: null, prev: null };
 
@@ -85,12 +83,8 @@
     }
 
     function move(x, y) {
-      if (USE_TRANSLATE) {
-        cursor.style.translate = x + 'px ' + y + 'px';
-      } else {
-        cursor.style.left = x + 'px';
-        cursor.style.top = y + 'px';
-      }
+      cursor.style.left = x + 'px';
+      cursor.style.top = y + 'px';
     }
 
     function init() {
