@@ -924,16 +924,18 @@ kbd {
 
 .spoiler .spoiler-blur,
 .spoiler .spoiler-blur > * {
-  transition: text-shadow 0.5s ease;
+  transition: text-shadow 0.3s ease, color 0.3s ease;
   color: transparent;
   background-color: rgba(0, 0, 0, 0);
-  text-shadow: 0 0 10px grey;
+  text-shadow: 0 0 10px var(--muted-color);
   cursor: pointer;
 }
 
-.spoiler .spoiler-blur:hover,
-.spoiler .spoiler-blur:hover > * {
-  text-shadow: 0 0 5px grey;
+// 悬停时文字完全清晰显示：颜色淡入，模糊阴影淡出
+.spoiler:hover .spoiler-blur,
+.spoiler:hover .spoiler-blur > * {
+  color: var(--body-color);
+  text-shadow: 0 0 0 rgba(128, 128, 128, 0);
 }
 
 .spoiler .spoiler-box,
@@ -942,6 +944,12 @@ kbd {
   color: #000;
   background-color: #000;
   text-shadow: none;
+}
+
+.spoiler:hover .spoiler-box,
+.spoiler:hover .spoiler-box > * {
+  color: var(--body-color);
+  background-color: rgba(0, 0, 0, 0);
 }
 
 // ========= 居中引用（适合诗词） =========
